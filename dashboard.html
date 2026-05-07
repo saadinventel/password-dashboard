@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { jakarta: ['Plus Jakarta Sans', 'sans-serif'] },
+          colors: {
+            brand: {
+              bg: '#020617',
+              surface: 'rgba(15, 23, 42, 0.6)',
+              border: 'rgba(255, 255, 255, 0.08)',
+              primary: '#6366f1',
+              accent: '#a855f7'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background: #020617;
+      color: #f8fafc;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      z-index: -1;
+      opacity: 0.3;
+    }
+
+    .orb-1 {
+      width: 500px;
+      height: 500px;
+      background: #6366f1;
+      top: -100px;
+      left: -100px;
+    }
+
+    .orb-2 {
+      width: 400px;
+      height: 400px;
+      background: #a855f7;
+      bottom: -50px;
+      right: -50px;
+    }
+
+    .glass {
+      background: rgba(15, 23, 42, 0.7);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .project-card {
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      background: rgba(30, 41, 59, 0.2);
+    }
+
+    .project-card:hover {
+      transform: translateY(-8px);
+      background: rgba(30, 41, 59, 0.4);
+      border-color: rgba(99, 102, 241, 0.3);
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    }
+
+    .filter-pill {
+      transition: all 0.2s;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .filter-pill.active {
+      background: #6366f1;
+      color: white;
+      border-color: #6366f1;
+      box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+    }
+
+    .cat-chip {
+      background: rgba(99, 102, 241, 0.1);
+      border: 1px solid rgba(99, 102, 241, 0.2);
+      color: #818cf8;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .status-dot.active {
+      background: #10b981;
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+    }
+
+    .status-dot.beta {
+      background: #f59e0b;
+    }
+
+    .status-dot.archived {
+      background: #64748b;
+    }
+
+    .fade-up {
+      opacity: 0;
+      transform: translateY(20px);
+      animation: fadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes fadeUp {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(2, 6, 23, 0.85);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+  </style>
+</head>
+
+<body class="p-4 sm:p-10">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+
+  <!-- Navbar -->
+  <nav class="max-w-7xl mx-auto glass rounded-3xl px-8 py-5 flex items-center justify-between mb-16 fade-up">
+    <div class="flex items-center gap-5">
+      <div
+        class="w-12 h-12 bg-gradient-to-tr from-indigo-600 to-violet-600 rounded-2xl flex items-center justify-center shadow-2xl shadow-indigo-500/30">
+        <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 10V3L4 14h7v7l9-11h-7z" />
+        </svg>
+      </div>
+      <div>
+        <h1 class="font-black text-2xl tracking-tighter italic">DASHX</h1>
+        <p class="text-[10px] text-indigo-400 font-black uppercase tracking-[0.2em]">Project Hub</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-6">
+      <button id="add-project-btn"
+        class="hidden bg-white text-slate-950 hover:bg-slate-200 px-6 py-2.5 rounded-xl text-sm font-black transition-all active:scale-95 shadow-xl">
+        ADD PROJECT
+      </button>
+      <button id="logout-btn"
+        class="text-slate-400 hover:text-white transition-colors text-xs font-bold tracking-widest">LOGOUT</button>
+    </div>
+  </nav>
+
+  <main class="max-w-7xl mx-auto">
+    <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-16 fade-up">
+      <div>
+        <h2 class="text-5xl font-black text-white mb-4 tracking-tighter">Our Projects</h2>
+        <div class="flex gap-6 items-center">
+          <div class="flex items-baseline gap-2">
+            <span id="stat-total" class="text-4xl font-black text-indigo-500">0</span>
+            <span class="text-xs font-bold text-slate-500 uppercase tracking-widest">Projects</span>
+          </div>
+          <div class="w-px h-8 bg-white/10"></div>
+          <div class="flex items-baseline gap-2">
+            <span id="stat-active" class="text-4xl font-black text-emerald-500">0</span>
+            <span class="text-xs font-bold text-slate-500 uppercase tracking-widest">Active</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex gap-2 flex-wrap">
+        <button class="filter-pill active px-6 py-3 rounded-2xl text-xs font-black uppercase tracking-widest"
+          data-filter="all">ALL</button>
+        <button class="filter-pill px-6 py-3 rounded-2xl text-xs font-black uppercase tracking-widest"
+          data-filter="active">ACTIVE</button>
+        <button class="filter-pill px-6 py-3 rounded-2xl text-xs font-black uppercase tracking-widest"
+          data-filter="beta">BETA</button>
+        <button class="filter-pill px-6 py-3 rounded-2xl text-xs font-black uppercase tracking-widest"
+          data-filter="Backend">BACKEND</button>
+        <button class="filter-pill px-6 py-3 rounded-2xl text-xs font-black uppercase tracking-widest"
+          data-filter="Design">DESIGN</button>
+      </div>
+    </div>
+
+    <div id="project-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"></div>
+    <div id="empty-state"
+      class="hidden text-center py-32 text-slate-600 font-bold italic text-xl uppercase tracking-widest">No Projects
+      Found</div>
+  </main>
+
+  <!-- ADD MODAL -->
+  <div id="add-modal" class="modal-backdrop">
+    <div class="glass w-full max-w-xl rounded-[40px] p-10 shadow-2xl">
+      <h3 id="modal-title" class="text-3xl font-black mb-8 tracking-tighter">New Project</h3>
+      <form id="add-project-form" class="space-y-6">
+        <input type="hidden" name="id" id="edit-id" />
+        <div class="space-y-2">
+          <label class="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em]">General Information</label>
+          <input required name="name" type="text"
+            class="w-full bg-slate-950 border border-white/5 rounded-2xl p-4 text-sm focus:border-indigo-500 outline-none transition-all"
+            placeholder="Project Name" />
+          <input required name="url" type="url"
+            class="w-full bg-slate-950 border border-white/5 rounded-2xl p-4 text-sm focus:border-indigo-500 outline-none transition-all"
+            placeholder="Repository URL" />
+        </div>
+        <div class="space-y-2">
+          <label class="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em]">Description</label>
+          <textarea required name="description" rows="3"
+            class="w-full bg-slate-950 border border-white/5 rounded-2xl p-4 text-sm focus:border-indigo-500 outline-none transition-all resize-none"
+            placeholder="Details..."></textarea>
+        </div>
+        <div class="grid grid-cols-2 gap-6">
+          <div class="space-y-2">
+            <label class="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em]">Category</label>
+            <select name="category"
+              class="w-full bg-slate-950 border border-white/5 rounded-2xl p-4 text-sm outline-none">
+              <option value="Backend">Backend</option>
+              <option value="Design">Design</option>
+              <option value="Data">Data</option>
+              <option value="AI/ML">AI / ML</option>
+            </select>
+          </div>
+          <div class="space-y-2">
+            <label class="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em]">Status</label>
+            <select name="status"
+              class="w-full bg-slate-950 border border-white/5 rounded-2xl p-4 text-sm outline-none">
+              <option value="active">Active</option>
+              <option value="beta">Beta</option>
+              <option value="archived">Archived</option>
+            </select>
+          </div>
+        </div>
+        <input required name="lang" type="text"
+          class="w-full bg-slate-950 border border-white/5 rounded-2xl p-4 text-sm focus:border-indigo-500 outline-none transition-all"
+          placeholder="Primary Language" />
+        <div class="flex gap-4 pt-4">
+          <button type="button" id="close-modal"
+            class="flex-1 bg-white/5 hover:bg-white/10 py-4 rounded-2xl font-bold transition-all uppercase tracking-widest text-xs">Cancel</button>
+          <button type="submit"
+            class="flex-1 bg-indigo-600 hover:bg-indigo-500 py-4 rounded-2xl font-black transition-all uppercase tracking-widest text-xs shadow-xl shadow-indigo-500/20">Save
+            Project</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- DELETE MODAL -->
+  <div id="delete-modal" class="modal-backdrop">
+    <div class="glass w-full max-w-sm rounded-[40px] p-10 text-center shadow-2xl">
+      <div class="w-20 h-20 bg-red-500/10 rounded-3xl flex items-center justify-center mx-auto mb-6">
+        <svg class="w-10 h-10 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
+            d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+        </svg>
+      </div>
+      <h3 class="text-2xl font-black mb-2 tracking-tighter">Delete Project?</h3>
+      <p id="delete-name" class="text-slate-400 text-sm mb-8 px-4 font-medium italic"></p>
+      <div class="flex flex-col gap-3">
+        <button id="confirm-delete-btn"
+          class="w-full bg-red-500 hover:bg-red-600 py-4 rounded-2xl font-black text-xs uppercase tracking-widest transition-all">Confirm
+          Delete</button>
+        <button id="cancel-delete-btn"
+          class="w-full bg-white/5 hover:bg-white/10 py-4 rounded-2xl font-bold text-xs uppercase tracking-widest transition-all text-slate-400">Keep
+          Project</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- AUTH ---
+    var Auth = {
+      K: "dashboard_auth_token", R: "dashboard_user_role", T: "authenticated_7x9k2m",
+      isAuth() { return localStorage.getItem(this.K) === this.T; },
+      isAdmin() { return this.isAuth() && localStorage.getItem(this.R) === "admin"; },
+      logout() { localStorage.removeItem(this.K); localStorage.removeItem(this.R); }
+    };
+    if (!Auth.isAuth()) window.location.replace("login.html");
+
+    // --- DATA ---
+    var ProjectData = {
+      S: "dashboard_custom_projects", D: "dashboard_deleted_projects",
+      STATIC: [
+        { id: 1, name: "Aurora Design System", url: "https://github.com/", description: "A comprehensive component library built with React and Storybook.", category: "Design", status: "active", lang: "TypeScript" },
+        { id: 2, name: "Nexus API Gateway", url: "https://github.com/", description: "High-performance REST & GraphQL API gateway middleware.", category: "Backend", status: "active", lang: "Go" },
+        { id: 3, name: "Orion Analytics", url: "https://github.com/", description: "Real-time data visualization platform with WebSocket streaming.", category: "Data", status: "beta", lang: "Python" },
+        { id: 4, name: "Phantom CMS", url: "https://github.com/", description: "Headless CMS with a visual editor and content versioning.", category: "CMS", status: "active", lang: "JavaScript" },
+        { id: 5, name: "Stellar Auth", url: "https://github.com/", description: "OAuth 2.0 / OIDC authentication service with MFA support.", category: "Security", status: "active", lang: "Rust" },
+        { id: 6, name: "Prism CDN", url: "https://github.com/", description: "Edge content delivery network with intelligent caching.", category: "Infrastructure", status: "archived", lang: "C++" },
+        { id: 7, name: "Echo Notifications", url: "https://github.com/", description: "Multi-channel notification service for enterprise apps.", category: "Backend", status: "beta", lang: "Node.js" },
+        { id: 8, name: "Vega ML Pipeline", url: "https://github.com/", description: "End-to-end machine learning training and deployment tools.", category: "AI/ML", status: "active", lang: "Python" },
+        { id: 9, name: "Helios Mobile", url: "https://github.com/", description: "Cross-platform mobile framework built on React Native.", category: "Mobile", status: "active", lang: "TypeScript" },
+        { id: 10, name: "Cobalt Scheduler", url: "https://github.com/", description: "Distributed job scheduler with cron and retry policies.", category: "Infrastructure", status: "beta", lang: "Java" }
+      ],
+      getAll() {
+        const c = JSON.parse(localStorage.getItem(this.S) || "[]");
+        const del = JSON.parse(localStorage.getItem(this.D) || "[]");
+        const cIds = new Set(c.map(p => Number(p.id)));
+        const delSet = new Set(del.map(id => Number(id)));
+        const base = this.STATIC.filter(p => !cIds.has(Number(p.id)) && !delSet.has(Number(p.id)));
+        return [...c, ...base];
+      },
+      delete(id) {
+        const c = JSON.parse(localStorage.getItem(this.S) || "[]").filter(p => p.id != id);
+        localStorage.setItem(this.S, JSON.stringify(c));
+        if (Number(id) <= 10) {
+          const d = JSON.parse(localStorage.getItem(this.D) || "[]");
+          if (!d.includes(Number(id))) { d.push(Number(id)); localStorage.setItem(this.D, JSON.stringify(d)); }
+        }
+      }
+    };
+
+    // --- RENDER ---
+    function render(list) {
+      const grid = document.getElementById("project-grid");
+      grid.innerHTML = "";
+      if (!list || list.length === 0) { document.getElementById("empty-state").classList.remove("hidden"); return; }
+      document.getElementById("empty-state").classList.add("hidden");
+
+      list.forEach((p, idx) => {
+        const card = document.createElement("div");
+        card.className = "project-card p-10 rounded-[40px] relative fade-up";
+        card.style.animationDelay = `${idx * 0.05}s`;
+        card.innerHTML = `
+          <div class="flex justify-between items-start mb-8">
+            <div class="flex flex-col gap-2">
+              <span class="cat-chip w-fit">${p.category}</span>
+              <div class="flex items-center gap-2">
+                <span class="status-dot ${p.status}"></span>
+                <span class="text-[10px] font-black uppercase tracking-[0.1em] text-slate-500">${p.status}</span>
+              </div>
+            </div>
+            <div class="flex gap-2">
+              ${Auth.isAdmin() ? `
+                <button onclick="event.stopPropagation(); window.doEdit(${p.id})" class="w-10 h-10 rounded-2xl bg-white/5 hover:bg-white/10 flex items-center justify-center transition-all text-indigo-400">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                </button>
+                <button onclick="event.stopPropagation(); window.doDel(${p.id}, '${p.name.replace(/'/g, "\\'")}')" class="w-10 h-10 rounded-2xl bg-white/5 hover:bg-red-500/10 flex items-center justify-center transition-all text-red-500">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                </button>
+              ` : ''}
+            </div>
+          </div>
+          <h3 onclick="window.open('${p.url}', '_blank')" class="text-2xl font-black text-white mb-4 cursor-pointer hover:text-indigo-400 transition-colors leading-tight">${p.name}</h3>
+          <p class="text-slate-500 text-sm font-medium mb-10 line-clamp-2">${p.description}</p>
+          <div class="flex items-center justify-between pt-8 border-t border-white/5">
+            <div class="flex items-center gap-2">
+              <div class="w-1.5 h-1.5 rounded-full bg-indigo-500"></div>
+              <span class="text-[10px] font-black text-slate-500 uppercase tracking-widest">${p.lang}</span>
+            </div>
+            <button onclick="window.open('${p.url}', '_blank')" class="text-indigo-500 text-[10px] font-black uppercase tracking-widest hover:text-white transition-colors">Open Project &rarr;</button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+      document.getElementById("stat-total").textContent = list.length;
+      document.getElementById("stat-active").textContent = list.filter(p => p.status === 'active').length;
+    }
+
+    // --- UI ACTIONS ---
+    let pendingDeleteId = null;
+    window.doDel = (id, name) => {
+      pendingDeleteId = id;
+      document.getElementById("delete-name").textContent = `"${name}"`;
+      document.getElementById("delete-modal").style.display = "flex";
+    };
+
+    document.getElementById("confirm-delete-btn").onclick = () => {
+      if (pendingDeleteId) {
+        ProjectData.delete(pendingDeleteId);
+        document.getElementById("delete-modal").style.display = "none";
+        render(ProjectData.getAll());
+        pendingDeleteId = null;
+      }
+    };
+    document.getElementById("cancel-delete-btn").onclick = () => {
+      document.getElementById("delete-modal").style.display = "none";
+      pendingDeleteId = null;
+    };
+
+    window.doEdit = (id) => {
+      const p = ProjectData.getAll().find(x => x.id == id);
+      if (!p) return;
+      document.getElementById("modal-title").textContent = "Edit Project";
+      document.getElementById("edit-id").value = p.id;
+      const f = document.getElementById("add-project-form");
+      f.name.value = p.name; f.url.value = p.url; f.description.value = p.description;
+      f.category.value = p.category; f.status.value = p.status; f.lang.value = p.lang;
+      document.getElementById("add-modal").style.display = "flex";
+    };
+
+    document.getElementById("close-modal").onclick = () => { document.getElementById("add-modal").style.display = "none"; };
+    document.getElementById("add-project-btn").onclick = () => {
+      document.getElementById("modal-title").textContent = "New Project";
+      document.getElementById("edit-id").value = "";
+      document.getElementById("add-project-form").reset();
+      document.getElementById("add-modal").style.display = "flex";
+    };
+
+    document.getElementById("add-project-form").onsubmit = (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const data = Object.fromEntries(fd.entries());
+      const id = data.id; delete data.id;
+      const c = JSON.parse(localStorage.getItem("dashboard_custom_projects") || "[]");
+      if (id) {
+        const idx = c.findIndex(p => p.id == id);
+        if (idx !== -1) c[idx] = { ...c[idx], ...data, id: Number(id) };
+        else c.unshift({ ...data, id: Number(id) });
+      } else { c.unshift({ ...data, id: Date.now() }); }
+      localStorage.setItem("dashboard_custom_projects", JSON.stringify(c));
+      document.getElementById("add-modal").style.display = "none";
+      render(ProjectData.getAll());
+    };
+
+    document.getElementById("logout-btn").onclick = () => { Auth.logout(); window.location.replace("login.html"); };
+    if (Auth.isAdmin()) document.getElementById("add-project-btn").classList.remove("hidden");
+
+    // Init
+    render(ProjectData.getAll());
+
+    // Filters
+    document.querySelectorAll(".filter-pill").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".filter-pill").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const f = btn.dataset.filter;
+        const all = ProjectData.getAll();
+        const filtered = f === 'all' ? all : all.filter(p => p.status === f || p.category === f);
+        render(filtered);
+      };
+    });
+  </script>
+</body>
+
+</html>

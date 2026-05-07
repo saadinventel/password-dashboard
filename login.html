@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login — Project Dashboard</title>
+  <meta name="description" content="Secure login to access the Project Dashboard." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    if (typeof tailwind !== 'undefined') {
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: { inter: ['Inter', 'system-ui', 'sans-serif'] },
+            animation: {
+              'fade-up':      'fadeUp 0.6s cubic-bezier(0.16,1,0.3,1) forwards',
+              'pulse-slow':   'pulse 3s cubic-bezier(0.4,0,0.6,1) infinite',
+              'spin-slow':    'spin 8s linear infinite',
+              'float':        'float 6s ease-in-out infinite',
+            },
+            keyframes: {
+              fadeUp: {
+                '0%':   { opacity: '0', transform: 'translateY(24px)' },
+                '100%': { opacity: '1', transform: 'translateY(0)' },
+              },
+              float: {
+                '0%,100%': { transform: 'translateY(0)' },
+                '50%':     { transform: 'translateY(-12px)' },
+              }
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    @keyframes fadeUp {
+      0%   { opacity: 0; transform: translateY(24px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes float {
+      0%,100% { transform: translateY(0); }
+      50%     { transform: translateY(-12px); }
+    }
+    body {
+      margin: 0;
+      background: #080b14;
+      font-family: 'Inter', system-ui, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    /* Animated background orbs */
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      pointer-events: none;
+      animation: float 6s ease-in-out infinite;
+    }
+    .orb-1 {
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(99,102,241,0.18) 0%, transparent 70%);
+      top: -120px; left: -120px;
+      animation-delay: 0s;
+    }
+    .orb-2 {
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, rgba(168,85,247,0.15) 0%, transparent 70%);
+      bottom: -80px; right: -80px;
+      animation-delay: 2s;
+    }
+    .orb-3 {
+      width: 300px; height: 300px;
+      background: radial-gradient(circle, rgba(59,130,246,0.12) 0%, transparent 70%);
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      animation-delay: 4s;
+    }
+    /* Grid overlay */
+    .grid-overlay {
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(99,102,241,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(99,102,241,0.03) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+    }
+    /* Glass card */
+    .glass-card {
+      background: rgba(255,255,255,0.03);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(255,255,255,0.07);
+      box-shadow:
+        0 32px 64px rgba(0,0,0,0.4),
+        0 0 0 1px rgba(255,255,255,0.02),
+        inset 0 1px 0 rgba(255,255,255,0.06);
+    }
+    /* Input */
+    .pw-input {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px;
+      color: #e2e8f0;
+      font-family: 'Inter', sans-serif;
+      font-size: 15px;
+      padding: 14px 50px 14px 18px;
+      width: 100%;
+      outline: none;
+      transition: all 0.3s ease;
+    }
+    .pw-input:focus {
+      border-color: rgba(99,102,241,0.6);
+      background: rgba(99,102,241,0.06);
+      box-shadow: 0 0 0 3px rgba(99,102,241,0.12), 0 0 20px rgba(99,102,241,0.08);
+    }
+    .pw-input::placeholder { color: rgba(148,163,184,0.5); }
+    /* Submit button */
+    .submit-btn {
+      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #a855f7 100%);
+      border: none;
+      border-radius: 12px;
+      color: #fff;
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      padding: 15px;
+      width: 100%;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s ease;
+      box-shadow: 0 8px 24px rgba(99,102,241,0.3);
+    }
+    .submit-btn::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.15) 0%, transparent 60%);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .submit-btn:hover::before { opacity: 1; }
+    .submit-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 32px rgba(99,102,241,0.45);
+    }
+    .submit-btn:active { transform: translateY(0); }
+    .submit-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+    /* Eye toggle */
+    .eye-toggle {
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px;
+      color: rgba(148,163,184,0.6);
+      transition: color 0.2s;
+      display: flex;
+    }
+    .eye-toggle:hover { color: #94a3b8; }
+    /* Logo icon */
+    .logo-ring {
+      width: 64px; height: 64px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(99,102,241,0.2), rgba(168,85,247,0.2));
+      border: 1px solid rgba(99,102,241,0.3);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 32px rgba(99,102,241,0.2);
+    }
+    /* Fade-up animation */
+    .fade-up { animation: fadeUp 0.6s cubic-bezier(0.16,1,0.3,1) forwards; }
+    .delay-1 { animation-delay: 0.1s; }
+    .delay-2 { animation-delay: 0.2s; }
+    .delay-3 { animation-delay: 0.3s; }
+    .delay-4 { animation-delay: 0.4s; }
+
+    /* Shimmer on load */
+    @keyframes shimmer {
+      0%   { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    .badge-shimmer {
+      background: linear-gradient(90deg, rgba(99,102,241,0.1) 25%, rgba(168,85,247,0.2) 50%, rgba(99,102,241,0.1) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 3s infinite;
+    }
+  </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+
+  <!-- Background -->
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+  <div class="grid-overlay"></div>
+
+  <!-- Login Card -->
+  <div class="glass-card rounded-2xl p-8 w-full max-w-md relative z-10">
+
+    <!-- Logo + Title -->
+    <div class="flex flex-col items-center text-center mb-8">
+      <div class="logo-ring mb-4 fade-up">
+        <svg width="30" height="30" fill="none" viewBox="0 0 24 24">
+          <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke="url(#grad1)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <defs>
+            <linearGradient id="grad1" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#6366f1"/>
+              <stop offset="100%" stop-color="#a855f7"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <div class="badge-shimmer rounded-full px-3 py-1 text-xs font-medium text-indigo-300 mb-3 fade-up delay-1" style="border: 1px solid rgba(99,102,241,0.25);">
+        🔒 Secure Access Required
+      </div>
+      <h1 class="text-2xl font-bold text-white mb-1 fade-up delay-2" style="letter-spacing:-0.3px;">Welcome Back</h1>
+      <p class="text-sm text-slate-400 fade-up delay-2">Enter your password to access the Project Dashboard</p>
+    </div>
+
+    <!-- Form -->
+    <form id="login-form" class="space-y-4">
+      <div class="fade-up delay-3">
+        <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2" for="password-input">
+          Password
+        </label>
+        <div class="relative">
+          <input
+            id="password-input"
+            type="password"
+            class="pw-input"
+            placeholder="Enter your password"
+            autocomplete="current-password"
+            autofocus
+          />
+          <button type="button" id="eye-btn" class="eye-toggle" aria-label="Toggle password visibility">
+            <svg id="eye-open" width="20" height="20" fill="none" viewBox="0 0 24 24">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8"/>
+            </svg>
+            <svg id="eye-closed" width="20" height="20" fill="none" viewBox="0 0 24 24" style="display:none;">
+              <path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24M1 1l22 22" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </div>
+        <p id="pw-hint" class="text-xs text-slate-500 mt-2">
+          Hint: <span class="text-indigo-400 font-mono">dashboard123</span>
+        </p>
+      </div>
+
+      <div class="fade-up delay-4">
+        <button type="submit" id="submit-btn" class="submit-btn">
+          <span id="btn-text">Access Dashboard</span>
+          <span id="btn-spinner" style="display:none;" class="flex items-center justify-center gap-2">
+            <svg class="animate-spin" width="16" height="16" fill="none" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="10" stroke="rgba(255,255,255,0.3)" stroke-width="3"/>
+              <path d="M12 2a10 10 0 0110 10" stroke="white" stroke-width="3" stroke-linecap="round"/>
+            </svg>
+            Verifying…
+          </span>
+        </button>
+      </div>
+    </form>
+
+    <!-- Footer note -->
+    <p class="text-center text-xs text-slate-600 mt-6 fade-up delay-4">
+      Protected by Secure Session Storage
+    </p>
+  </div>
+
+  <!-- Scripts -->
+  <script src="src/lib/auth.js"></script>
+  <script src="src/lib/toast.js"></script>
+  <script>
+    // Routing Agent: redirect if already authenticated
+    if (Auth.isAuthenticated()) {
+      window.location.replace("dashboard.html");
+    }
+
+    // Eye toggle
+    const eyeBtn    = document.getElementById("eye-btn");
+    const pwInput   = document.getElementById("password-input");
+    const eyeOpen   = document.getElementById("eye-open");
+    const eyeClosed = document.getElementById("eye-closed");
+    eyeBtn.addEventListener("click", () => {
+      const isText = pwInput.type === "text";
+      pwInput.type = isText ? "password" : "text";
+      eyeOpen.style.display   = isText ? "block" : "none";
+      eyeClosed.style.display = isText ? "none"  : "block";
+    });
+
+    // Form submission — Authentication Agent logic
+    const form      = document.getElementById("login-form");
+    const submitBtn = document.getElementById("submit-btn");
+    const btnText   = document.getElementById("btn-text");
+    const btnSpinner= document.getElementById("btn-spinner");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const password = pwInput.value;
+
+      // Show loading state
+      submitBtn.disabled   = true;
+      btnText.style.display    = "none";
+      btnSpinner.style.display = "flex";
+
+      // Simulate a tiny network-like delay for UX
+      await new Promise(r => setTimeout(r, 600));
+
+      const result = Auth.login(password);
+
+      btnText.style.display    = "block";
+      btnSpinner.style.display = "none";
+      submitBtn.disabled = false;
+
+      if (result.success) {
+        Toast.success(result.message, 2500);
+        submitBtn.style.background = "linear-gradient(135deg,#10b981,#059669)";
+        setTimeout(() => {
+          window.location.replace("dashboard.html");
+        }, 800);
+      } else {
+        Toast.error(result.message, 4000);
+        pwInput.value = "";
+        pwInput.focus();
+        // Shake the card
+        const card = document.querySelector(".glass-card");
+        card.style.animation = "none";
+        card.style.transform = "translateX(-8px)";
+        setTimeout(() => { card.style.transform = "translateX(8px)"; }, 80);
+        setTimeout(() => { card.style.transform = "translateX(-5px)"; }, 160);
+        setTimeout(() => { card.style.transform = "translateX(0)"; card.style.transition = "transform 0.2s"; }, 240);
+      }
+    });
+  </script>
+</body>
+</html>

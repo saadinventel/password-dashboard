@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Project Dashboard</title>
+  <meta name="description" content="Redirecting…" />
+</head>
+<body>
+  <script src="src/lib/auth.js"></script>
+  <script>
+    // Routing Agent: root redirect
+    if (Auth.isAuthenticated()) {
+      window.location.replace("dashboard.html");
+    } else {
+      window.location.replace("login.html");
+    }
+  </script>
+  <noscript>
+    <meta http-equiv="refresh" content="0;url=login.html" />
+  </noscript>
+</body>
+</html>
